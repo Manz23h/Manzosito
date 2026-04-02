@@ -1,0 +1,548 @@
+ <!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Gruppo Immobiliare Manzo</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --oro:#C9A84C;--oro2:#E2C47A;--nero:#080808;--nero2:#0F0F0F;--nero3:#161616;
+  --bg:#F4F0E8;--bg2:#EAE4D6;--testo:#18140E;--t2:#6B6152;--t3:#9A8E78;
+  --bianco:#FDFAF4;--border:rgba(201,168,76,.15);--r:4px;
+  --verde:#2ECC71;--rosso:#E74C3C;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--testo);}
+
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(–nero);}
+.login-box{background:var(–nero2);border:1px solid var(–border);border-radius:8px;padding:48px 40px;width:380px;max-width:94vw;text-align:center;}
+.login-logo{font-family:Georgia,serif;font-size:36px;font-weight:700;letter-spacing:4px;color:var(–oro2);margin-bottom:4px;}
+.login-sub{font-size:11px;color:var(–t3);letter-spacing:3px;text-transform:uppercase;margin-bottom:32px;}
+.login-field{width:100%;padding:12px 14px;background:var(–nero3);border:1px solid var(–border);border-radius:var(–r);color:#fff;font-size:14px;outline:none;margin-bottom:10px;transition:border .2s;}
+.login-field:focus{border-color:var(–oro);}
+.login-btn{width:100%;padding:14px;background:var(–oro);color:var(–nero);border:none;border-radius:var(–r);font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all .2s;}
+.login-btn:hover{background:var(–oro2);}
+.login-err{color:var(–rosso);font-size:12px;margin-top:10px;min-height:18px;}
+
+/* APP */
+.app{display:flex;min-height:100vh;}
+.sidebar{width:220px;min-width:220px;background:var(–nero);border-right:1px solid var(–border);display:flex;flex-direction:column;padding-bottom:20px;}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid var(–border);}
+.sidebar-logo .brand{font-family:Georgia,serif;font-size:20px;color:var(–oro2);letter-spacing:2px;}
+.sidebar-logo .sub{font-size:10px;color:var(–t3);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;color:var(–t3);font-size:13px;border-left:2px solid transparent;transition:all .2s;}
+.nav-item:hover{color:#fff;background:rgba(201,168,76,.06);}
+.nav-item.active{color:var(–oro);border-left-color:var(–oro);background:rgba(201,168,76,.08);}
+.nav-spacer{flex:1;}
+.logout-btn{margin:0 12px;padding:10px;background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.2);color:#E74C3C;border-radius:var(–r);cursor:pointer;font-size:12px;text-align:center;transition:all .2s;}
+.logout-btn:hover{background:rgba(231,76,60,.2);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:#fff;border-bottom:1px solid rgba(0,0,0,.08);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-title{font-size:18px;font-weight:600;color:var(–testo);}
+.content{flex:1;overflow-y:auto;padding:24px 28px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:var(–r);padding:18px 20px;}
+.stat-label{font-size:11px;color:var(–t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.stat-val{font-size:32px;font-weight:700;font-family:Georgia,serif;}
+.stat-sub{font-size:11px;color:var(–t2);margin-top:3px;}
+
+/* TABLE */
+.table-wrap{background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:var(–r);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(–bg2);}
+th{padding:11px 14px;text-align:left;font-size:11px;font-weight:600;color:var(–t2);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid rgba(0,0,0,.08);white-space:nowrap;}
+td{padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.04);font-size:13px;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:rgba(201,168,76,.03);}
+.pill-v{background:rgba(201,168,76,.15);color:#7A5C1E;border:1px solid rgba(201,168,76,.3);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;}
+.pill-a{background:rgba(26,58,74,.1);color:#1a3a4a;border:1px solid rgba(26,58,74,.2);padding:3px 10px;border-radius:20px;font-size:11px;}
+.badge-si{color:var(–verde);font-weight:500;}
+.badge-no{color:var(–rosso);}
+.azioni{display:flex;gap:6px;}
+.azioni button{padding:5px 10px;border:1px solid rgba(0,0,0,.1);background:transparent;border-radius:3px;font-size:11px;cursor:pointer;transition:all .15s;}
+.azioni button:hover{background:var(–bg2);}
+.azioni button.del:hover{border-color:var(–rosso);color:var(–rosso);background:rgba(231,76,60,.05);}
+.empty-state{text-align:center;padding:60px;color:var(–t2);}
+
+/* MODALE */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s;}
+.overlay.show{opacity:1;pointer-events:all;}
+.modal{background:#fff;border-radius:8px;width:700px;max-width:96vw;max-height:90vh;overflow-y:auto;transform:translateY(16px);transition:transform .3s;}
+.overlay.show .modal{transform:translateY(0);}
+.modal-head{padding:20px 28px 16px;border-bottom:1px solid rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center;background:var(–nero);}
+.modal-head h3{font-size:18px;color:#fff;font-family:Georgia,serif;}
+.modal-close{background:none;border:none;color:rgba(255,255,255,.4);font-size:20px;cursor:pointer;}
+.modal-close:hover{color:#fff;}
+.modal-body{padding:24px 28px;}
+.fm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fm-full{grid-column:1/-1;}
+.fm-group{display:flex;flex-direction:column;gap:5px;}
+.fm-group label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(–t2);font-weight:600;}
+.fm-group input,.fm-group select,.fm-group textarea{padding:10px 12px;background:var(–bg2);border:1px solid rgba(0,0,0,.1);border-radius:var(–r);font-size:13px;color:var(–testo);outline:none;transition:border .2s;font-family:inherit;}
+.fm-group input:focus,.fm-group select:focus,.fm-group textarea:focus{border-color:var(–oro);}
+.tipo-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.tipo-opt{padding:12px;border:2px solid rgba(0,0,0,.1);border-radius:var(–r);text-align:center;cursor:pointer;font-size:13px;color:var(–t2);transition:all .2s;background:#fff;}
+.tipo-opt:hover{border-color:var(–oro);}
+.tipo-opt.sel-v{background:rgba(201,168,76,.1);border-color:var(–oro);color:var(–nero);}
+.tipo-opt.sel-a{background:rgba(26,58,74,.08);border-color:#1a3a4a;color:#1a3a4a;}
+.modal-foot{padding:16px 28px;border-top:1px solid rgba(0,0,0,.08);display:flex;justify-content:flex-end;gap:10px;}
+.btn-save{padding:12px 28px;background:var(–oro);color:var(–nero);border:none;border-radius:var(–r);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-save:hover{background:var(–oro2);}
+.btn-cancel{padding:12px 20px;background:transparent;border:1px solid rgba(0,0,0,.12);border-radius:var(–r);font-size:13px;color:var(–t2);cursor:pointer;transition:all .2s;}
+.btn-cancel:hover{background:var(–bg2);}
+
+/* UPLOAD FOTO */
+.upload-area{border:2px dashed rgba(0,0,0,.15);border-radius:var(–r);padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(–bg2);}
+.upload-area:hover,.upload-area.drag{border-color:var(–oro);background:rgba(201,168,76,.05);}
+.upload-area p{font-size:13px;color:var(–t2);}
+.upload-area span{font-size:11px;color:var(–t3);margin-top:4px;display:block;}
+.foto-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.foto-prev-item{position:relative;width:80px;height:80px;border-radius:var(–r);overflow:hidden;}
+.foto-prev-item img{width:100%;height:100%;object-fit:cover;}
+.foto-prev-item .remove-foto{position:absolute;top:2px;right:2px;background:var(–rosso);color:#fff;border:none;width:18px;height:18px;border-radius:50%;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.upload-progress{height:3px;background:rgba(0,0,0,.08);border-radius:2px;margin-top:8px;overflow:hidden;}
+.upload-progress-bar{height:100%;background:var(–oro);width:0%;transition:width .3s;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:var(–r);font-size:13px;font-weight:500;z-index:999;transform:translateY(20px);opacity:0;transition:all .3s;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.ok{background:var(–verde);color:#fff;}
+.toast.err{background:var(–rosso);color:#fff;}
+
+@media(max-width:768px){
+.app{flex-direction:column;}
+.sidebar{width:100%;min-width:unset;flex-direction:row;padding:0;border-right:none;border-bottom:1px solid var(–border);overflow-x:auto;}
+.sidebar-logo{display:none;}
+.stats-row{grid-template-columns:1fr 1fr;}
+.fm-grid{grid-template-columns:1fr;}
+}
+</style>
+
+</head>
+<body>
+
+<!-- LOGIN -->
+
+<div class="login-wrap" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">MANZO</div>
+    <div class="login-sub">Pannello Admin</div>
+    <input class="login-field" type="email" id="l-email" placeholder="Email" autocomplete="email">
+    <input class="login-field" type="password" id="l-pass" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">ACCEDI</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+
+<div class="app" id="app" style="display:none">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">MANZO</div>
+      <div class="sub">Admin Panel</div>
+    </div>
+    <div class="nav-item active" onclick="showView('immobili')">🏠 Immobili</div>
+    <div class="nav-item" onclick="showView('storico')">📋 Storico</div>
+    <div class="nav-spacer"></div>
+    <button class="logout-btn" onclick="doLogout()">🔒 Esci</button>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="view-title">Gestione Immobili</div>
+      <button class="btn-save" onclick="apriModale()">+ Nuovo Immobile</button>
+    </div>
+    <div class="content">
+
+```
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">Totale</div><div class="stat-val" id="s-tot" style="color:var(--testo)">—</div><div class="stat-sub">immobili</div></div>
+    <div class="stat-card"><div class="stat-label">In Vendita</div><div class="stat-val" id="s-v" style="color:var(--oro)">—</div><div class="stat-sub">annunci</div></div>
+    <div class="stat-card"><div class="stat-label">In Affitto</div><div class="stat-val" id="s-a" style="color:#1a6a8a">—</div><div class="stat-sub">annunci</div></div>
+    <div class="stat-card"><div class="stat-label">Disponibili</div><div class="stat-val" id="s-d" style="color:var(--verde)">—</div><div class="stat-sub">attivi</div></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Tipo</th><th>Indirizzo / Zona</th><th>Prezzo</th>
+        <th>MQ · Locali</th><th>Sede</th><th>Disponibile</th><th>Foto</th><th></th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty-state" id="empty-msg" style="display:none">
+      <div style="font-size:40px;margin-bottom:10px">🏠</div>
+      <div>Nessun immobile. Aggiungine uno!</div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</div>
+
+<!-- MODALE -->
+
+<div class="overlay" id="overlay" onclick="chiudiModale(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <h3 id="modal-title">Nuovo Immobile</h3>
+      <button class="modal-close" onclick="chiudiModale()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fm-grid">
+        <div class="fm-group fm-full">
+          <label>Tipo</label>
+          <div class="tipo-btns">
+            <button class="tipo-opt sel-v" id="opt-v" onclick="setTipo('vendita')">🏷 In Vendita</button>
+            <button class="tipo-opt" id="opt-a" onclick="setTipo('affitto')">🔑 In Affitto</button>
+          </div>
+          <input type="hidden" id="f-tipo" value="vendita">
+          <input type="hidden" id="f-id" value="">
+        </div>
+        <div class="fm-group fm-full"><label>Indirizzo completo</label><input type="text" id="f-addr" placeholder="Via Roma 12, Milano"></div>
+        <div class="fm-group"><label>Zona / Quartiere</label><input type="text" id="f-zona" placeholder="Navigli, Porta Romana…"></div>
+        <div class="fm-group"><label>Prezzo (€)</label><input type="number" id="f-prezzo" placeholder="350000"></div>
+        <div class="fm-group"><label>Tipologia</label>
+          <select id="f-disp">
+            <option>Monolocale</option><option>Bilocale</option><option>Trilocale</option>
+            <option>Quadrilocale</option><option>5+ locali</option><option>Villa</option>
+            <option>Attico</option><option>Box / Garage</option><option>Ufficio</option>
+            <option>Locale commerciale</option>
+          </select>
+        </div>
+        <div class="fm-group"><label>Piano</label>
+          <select id="f-piano">
+            <option>Terra</option><option>1° Piano</option><option>2° Piano</option>
+            <option>3° Piano</option><option>4° Piano</option><option>5° Piano</option>
+            <option>Ultimo Piano</option><option>Attico</option>
+          </select>
+        </div>
+        <div class="fm-group"><label>Superficie (m²)</label><input type="number" id="f-mq" placeholder="80"></div>
+        <div class="fm-group"><label>Locali</label><input type="number" id="f-locali" placeholder="3" min="1"></div>
+        <div class="fm-group"><label>Bagni</label><input type="number" id="f-bagni" placeholder="1" min="1"></div>
+        <div class="fm-group"><label>Sede</label>
+          <select id="f-sede">
+            <option value="adige">Via Adige, 6</option>
+            <option value="muratori">Via Muratori, 53</option>
+          </select>
+        </div>
+        <div class="fm-group fm-full"><label>Note / Descrizione</label><textarea id="f-note" rows="3" placeholder="Stato immobile, esposizione, caratteristiche particolari…"></textarea></div>
+        <div class="fm-group fm-full">
+          <label>Disponibile</label>
+          <select id="f-disponibile">
+            <option value="true">✅ Sì, disponibile</option>
+            <option value="false">❌ No, non disponibile</option>
+          </select>
+        </div>
+        <div class="fm-group fm-full">
+          <label>Foto (carica fino a 10 immagini)</label>
+          <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()" ondragover="dragOver(event)" ondrop="dropFoto(event)">
+            <p>📷 Clicca o trascina le foto qui</p>
+            <span>JPG, PNG, WEBP — max 5MB per foto</span>
+          </div>
+          <input type="file" id="file-input" multiple accept="image/*" style="display:none" onchange="handleFotos(this.files)">
+          <div class="upload-progress"><div class="upload-progress-bar" id="progress-bar"></div></div>
+          <div class="foto-preview" id="foto-preview"></div>
+          <input type="hidden" id="f-foto-urls" value="">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="chiudiModale()">Annulla</button>
+      <button class="btn-save" onclick="salva()" id="btn-salva">Salva Immobile</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://unreqipimcwswwshcanu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVucmVxaXBpbWN3c3d3c2hjYW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxMTEyMzksImV4cCI6MjA5MDY4NzIzOX0.00MFnab7jrfk9SVhEhJd8xclEvqs881GXxzSI1RJTSk';
+const BUCKET = 'Immagini-foto';
+const ADMIN_EMAIL = 'info.gruppoimmobiliaremanzo@gmail.com';
+const ADMIN_PASS = 'Manzo2025!';
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let immobili = [];
+let fotePendenti = []; // {file, url_preview}
+let fotoEsistenti = []; // url già salvati
+
+// ── LOGIN ──
+function doLogin() {
+  const e = document.getElementById('l-email').value.trim();
+  const p = document.getElementById('l-pass').value;
+  if (e === ADMIN_EMAIL && p === ADMIN_PASS) {
+    sessionStorage.setItem('manzo_admin', '1');
+    avviaApp();
+  } else {
+    document.getElementById('login-err').textContent = 'Credenziali non corrette.';
+    setTimeout(() => document.getElementById('login-err').textContent = '', 3000);
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem('manzo_admin');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function avviaApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  carica();
+}
+
+window.addEventListener('load', () => {
+  if (sessionStorage.getItem('manzo_admin')) avviaApp();
+});
+
+// ── TOAST ──
+function toast(msg, tipo = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${tipo} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── CARICA ──
+async function carica() {
+  const { data, error } = await db.from('immobili').select('*').order('created_at', { ascending: false });
+  if (error) { toast('Errore caricamento: ' + error.message, 'err'); return; }
+  immobili = data || [];
+  renderTabella();
+  aggiornaStats();
+}
+
+function aggiornaStats() {
+  document.getElementById('s-tot').textContent = immobili.length;
+  document.getElementById('s-v').textContent = immobili.filter(x => x.tipo === 'vendita').length;
+  document.getElementById('s-a').textContent = immobili.filter(x => x.tipo === 'affitto').length;
+  document.getElementById('s-d').textContent = immobili.filter(x => x.disponibile).length;
+}
+
+function fmtP(n, t) {
+  if (!n) return '—';
+  return '€ ' + Number(n).toLocaleString('it-IT') + (t === 'affitto' ? '/m' : '');
+}
+
+function renderTabella() {
+  const tb = document.getElementById('tbody');
+  const em = document.getElementById('empty-msg');
+  if (!immobili.length) { tb.innerHTML = ''; em.style.display = 'block'; return; }
+  em.style.display = 'none';
+  const fotoCount = r => r.foto_urls ? r.foto_urls.split(',').filter(Boolean).length : 0;
+  tb.innerHTML = immobili.map(r => `
+    <tr>
+      <td><span class="pill-${r.tipo}">${r.tipo === 'vendita' ? '🏷 Vendita' : '🔑 Affitto'}</span></td>
+      <td><div style="font-weight:500">${r.indirizzo || '—'}</div><div style="font-size:11px;color:var(--t2)">${r.zona || ''}</div></td>
+      <td style="font-weight:600;color:var(--oro)">${fmtP(r.prezzo, r.tipo)}</td>
+      <td>${r.mq ? r.mq + ' m²' : '—'} · ${r.locali || '—'} loc.</td>
+      <td style="font-size:12px;color:var(--t2)">${r.sede === 'adige' ? 'Via Adige' : 'Via Muratori'}</td>
+      <td class="${r.disponibile ? 'badge-si' : 'badge-no'}">${r.disponibile ? '✅ Sì' : '❌ No'}</td>
+      <td style="font-size:12px;color:var(--t2)">📷 ${fotoCount(r)}</td>
+      <td><div class="azioni">
+        <button onclick="apriModifica('${r.id}')">✏ Modifica</button>
+        <button class="del" onclick="elimina('${r.id}')">✕ Elimina</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+// ── MODALE ──
+function resetForm() {
+  setTipo('vendita');
+  ['f-addr','f-zona','f-prezzo','f-mq','f-locali','f-bagni','f-note'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-id').value = '';
+  document.getElementById('f-disp').value = 'Bilocale';
+  document.getElementById('f-piano').value = '2° Piano';
+  document.getElementById('f-sede').value = 'adige';
+  document.getElementById('f-disponibile').value = 'true';
+  document.getElementById('f-foto-urls').value = '';
+  document.getElementById('foto-preview').innerHTML = '';
+  document.getElementById('progress-bar').style.width = '0%';
+  fotePendenti = [];
+  fotoEsistenti = [];
+}
+
+function apriModale() {
+  resetForm();
+  document.getElementById('modal-title').textContent = 'Nuovo Immobile';
+  document.getElementById('overlay').classList.add('show');
+}
+
+function chiudiModale(e) {
+  if (e && e.target !== document.getElementById('overlay')) return;
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function setTipo(t) {
+  document.getElementById('f-tipo').value = t;
+  document.getElementById('opt-v').className = 'tipo-opt' + (t === 'vendita' ? ' sel-v' : '');
+  document.getElementById('opt-a').className = 'tipo-opt' + (t === 'affitto' ? ' sel-a' : '');
+}
+
+function apriModifica(id) {
+  const r = immobili.find(x => x.id === id);
+  if (!r) return;
+  resetForm();
+  document.getElementById('modal-title').textContent = 'Modifica Immobile';
+  document.getElementById('f-id').value = r.id;
+  setTipo(r.tipo);
+  document.getElementById('f-addr').value = r.indirizzo || '';
+  document.getElementById('f-zona').value = r.zona || '';
+  document.getElementById('f-prezzo').value = r.prezzo || '';
+  document.getElementById('f-disp').value = r.disposizione || 'Bilocale';
+  document.getElementById('f-piano').value = r.piano || '2° Piano';
+  document.getElementById('f-mq').value = r.mq || '';
+  document.getElementById('f-locali').value = r.locali || '';
+  document.getElementById('f-bagni').value = r.bagni || '';
+  document.getElementById('f-sede').value = r.sede || 'adige';
+  document.getElementById('f-note').value = r.note || '';
+  document.getElementById('f-disponibile').value = r.disponibile ? 'true' : 'false';
+
+  // Carica foto esistenti
+  if (r.foto_urls) {
+    fotoEsistenti = r.foto_urls.split(',').filter(Boolean);
+    document.getElementById('f-foto-urls').value = r.foto_urls;
+    renderFotoPreview();
+  }
+
+  document.getElementById('overlay').classList.add('show');
+}
+
+// ── FOTO ──
+function dragOver(e) { e.preventDefault(); document.getElementById('upload-area').classList.add('drag'); }
+function dropFoto(e) {
+  e.preventDefault();
+  document.getElementById('upload-area').classList.remove('drag');
+  handleFotos(e.dataTransfer.files);
+}
+
+function handleFotos(files) {
+  const maxFoto = 10;
+  const attuali = fotePendenti.length + fotoEsistenti.length;
+  const disponibili = maxFoto - attuali;
+  if (disponibili <= 0) { toast('Max 10 foto per immobile', 'err'); return; }
+
+  Array.from(files).slice(0, disponibili).forEach(file => {
+    if (file.size > 5 * 1024 * 1024) { toast(`${file.name} troppo grande (max 5MB)`, 'err'); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      fotePendenti.push({ file, preview: e.target.result });
+      renderFotoPreview();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderFotoPreview() {
+  const prev = document.getElementById('foto-preview');
+  const esistenti = fotoEsistenti.map((url, i) => `
+    <div class="foto-prev-item">
+      <img src="${url.startsWith('http') ? url : SUPABASE_URL + '/storage/v1/object/public/' + BUCKET + '/' + url.trim()}" alt="">
+      <button class="remove-foto" onclick="rimuoviFotoEsistente(${i})">✕</button>
+    </div>`).join('');
+  const pendenti = fotePendenti.map((f, i) => `
+    <div class="foto-prev-item">
+      <img src="${f.preview}" alt="">
+      <button class="remove-foto" onclick="rimuoviFotoPendente(${i})">✕</button>
+    </div>`).join('');
+  prev.innerHTML = esistenti + pendenti;
+}
+
+function rimuoviFotoEsistente(i) { fotoEsistenti.splice(i, 1); aggiornaFotoUrls(); renderFotoPreview(); }
+function rimuoviFotoPendente(i) { fotePendenti.splice(i, 1); renderFotoPreview(); }
+
+function aggiornaFotoUrls() {
+  document.getElementById('f-foto-urls').value = fotoEsistenti.join(',');
+}
+
+async function uploadFotos() {
+  if (!fotePendenti.length) return fotoEsistenti;
+  const bar = document.getElementById('progress-bar');
+  const risultati = [...fotoEsistenti];
+  for (let i = 0; i < fotePendenti.length; i++) {
+    bar.style.width = ((i / fotePendenti.length) * 100) + '%';
+    const { file } = fotePendenti[i];
+    const nome = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+    const { data, error } = await db.storage.from(BUCKET).upload(nome, file, { cacheControl: '3600', upsert: false });
+    if (error) { toast('Errore upload: ' + error.message, 'err'); }
+    else risultati.push(nome);
+  }
+  bar.style.width = '100%';
+  setTimeout(() => bar.style.width = '0%', 1000);
+  return risultati;
+}
+
+// ── SALVA ──
+async function salva() {
+  const addr = document.getElementById('f-addr').value.trim();
+  if (!addr) { toast('Inserisci l\'indirizzo', 'err'); return; }
+
+  const btn = document.getElementById('btn-salva');
+  btn.textContent = 'Salvataggio…'; btn.disabled = true;
+
+  const fotoUrls = await uploadFotos();
+
+  const obj = {
+    tipo: document.getElementById('f-tipo').value,
+    indirizzo: addr,
+    zona: document.getElementById('f-zona').value.trim(),
+    prezzo: parseFloat(document.getElementById('f-prezzo').value) || null,
+    disposizione: document.getElementById('f-disp').value,
+    piano: document.getElementById('f-piano').value,
+    mq: parseInt(document.getElementById('f-mq').value) || null,
+    locali: parseInt(document.getElementById('f-locali').value) || null,
+    bagni: parseInt(document.getElementById('f-bagni').value) || null,
+    sede: document.getElementById('f-sede').value,
+    note: document.getElementById('f-note').value.trim(),
+    disponibile: document.getElementById('f-disponibile').value === 'true',
+    foto_urls: fotoUrls.join(','),
+  };
+
+  const editId = document.getElementById('f-id').value;
+  let error;
+
+  if (editId) {
+    ({ error } = await db.from('immobili').update(obj).eq('id', editId));
+  } else {
+    ({ error } = await db.from('immobili').insert(obj));
+  }
+
+  btn.textContent = 'Salva Immobile'; btn.disabled = false;
+
+  if (error) { toast('Errore: ' + error.message, 'err'); return; }
+  toast(editId ? '✅ Immobile aggiornato!' : '✅ Immobile aggiunto!', 'ok');
+  document.getElementById('overlay').classList.remove('show');
+  carica();
+}
+
+// ── ELIMINA ──
+async function elimina(id) {
+  const r = immobili.find(x => x.id === id);
+  if (!confirm(`Eliminare "${r?.indirizzo}"?`)) return;
+  const { error } = await db.from('immobili').delete().eq('id', id);
+  if (error) { toast('Errore: ' + error.message, 'err'); return; }
+  toast('🗑 Immobile eliminato', 'ok');
+  carica();
+}
+
+function showView(v) {
+  document.getElementById('view-title').textContent = v === 'immobili' ? 'Gestione Immobili' : 'Storico';
+}
+</script>
+
+</body>
+</html>
