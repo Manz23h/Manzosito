@@ -18,6 +18,19 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
 body{font-family:'Jost',sans-serif;background:var(--bg);color:var(--testo);overflow-x:hidden;}
+/* FORCE VISIBILITY */
+.immobili, .chi, .sedi{background:#F5F1EA !important;}
+.servizi{background:#050505 !important;}
+.srv-card h3{color:#ffffff !important;}
+.srv-card p{color:rgba(255,255,255,0.55) !important;}
+.chi-left h2, .chi-left p{color:#18140E !important;}
+.chi-stat-num{color:#C9A84C !important;}
+.imm-addr{color:#18140E !important;}
+.imm-price{color:#C9A84C !important;}
+.sec-title{color:#18140E !important;}
+.sec-tag{color:#C9A84C !important;}
+.sede-card h3{color:#18140E !important;}
+.sede-addr{color:#6B6152 !important;}
 
 /* NAV */
 nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:22px 48px;display:flex;align-items:center;justify-content:space-between;transition:all .4s;}
@@ -38,7 +51,7 @@ nav.scrolled .hamburger span{background:var(–oro2);}
 .mobile-menu a:hover{color:var(–oro2);}
 
 /* HERO */
-.hero{height:100vh;min-height:680px;background:linear-gradient(135deg,#1a1208 0%,#0d0905 60%,#080808 100%);display:flex;align-items:center;position:relative;overflow:hidden;}
+.hero{height:100vh;min-height:680px;background:#0a0806;display:flex;align-items:center;position:relative;overflow:hidden;}
 .hero-geo{position:absolute;inset:0;opacity:.06;}
 .hero-geo svg{width:100%;height:100%;}
 .hero-glow{position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,.08) 0%,transparent 70%);top:5%;right:5%;animation:glow 6s ease-in-out infinite alternate;}
@@ -46,9 +59,9 @@ nav.scrolled .hamburger span{background:var(–oro2);}
 .hero-content{position:relative;z-index:2;padding:0 48px;max-width:720px;}
 .hero-tag{display:inline-flex;align-items:center;gap:12px;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(–oro2);margin-bottom:24px;}
 .hero-tag::before,.hero-tag::after{content:’’;height:1px;background:var(–oro2);width:18px;}
-.hero h1{font-family:‘Playfair Display’,serif;font-size:clamp(48px,6vw,84px);font-weight:400;line-height:1.05;color:#fff;margin-bottom:24px;letter-spacing:-1px;}
+.hero h1{font-family:‘Playfair Display’,serif;font-size:clamp(48px,6vw,84px);font-weight:400;line-height:1.05;color:#ffffff !important;margin-bottom:24px;letter-spacing:-1px;text-shadow:0 2px 20px rgba(0,0,0,.5);}
 .hero h1 em{font-style:italic;color:var(–oro2);}
-.hero-sub{font-size:15px;color:rgba(255,255,255,.45);font-weight:300;line-height:1.8;margin-bottom:40px;max-width:440px;}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.75) !important;font-weight:300;line-height:1.8;margin-bottom:40px;max-width:440px;}
 .hero-btns{display:flex;gap:14px;flex-wrap:wrap;}
 .btn-gold{padding:16px 36px;background:var(–oro);color:var(–nero);border:none;border-radius:var(–r);font-family:‘Jost’,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:500;transition:all .3s;}
 .btn-gold:hover{background:var(–oro2);transform:translateY(-2px);box-shadow:0 10px 30px rgba(201,168,76,.3);}
@@ -220,7 +233,7 @@ footer{padding:44px 24px;}.footer-top{grid-template-columns:1fr 1fr;gap:28px;}
 <!-- NAV -->
 
 <nav id="nav">
-  <a href="#" class="nav-logo"><span style='font-size:10px;letter-spacing:3px;display:block;opacity:.7'>GRUPPO IMMOBILIARE</span>MANZO</a>
+  <a href="#" class="nav-logo-img"><img src="https://unreqipimcwswwshcanu.supabase.co/storage/v1/object/public/Immagini-foto/c6628252-43d9-443e-ae3e-1f4b988e240d.jpeg" alt="Gruppo Immobiliare Manzo" style="height:52px;width:auto;"></a>
   <div class="nav-links">
     <a href="#immobili">Immobili</a>
     <a href="#chi">Chi Siamo</a>
@@ -439,7 +452,7 @@ footer{padding:44px 24px;}.footer-top{grid-template-columns:1fr 1fr;gap:28px;}
 <footer>
   <div class="footer-top">
     <div class="footer-brand">
-      <span class="f-logo">MANZO</span>
+      <img src="https://unreqipimcwswwshcanu.supabase.co/storage/v1/object/public/Immagini-foto/c6628252-43d9-443e-ae3e-1f4b988e240d.jpeg" alt="Manzo" style="height:60px;width:auto;margin-bottom:12px;display:block;">
       <p>Gruppo Immobiliare Manzo — Milano. Compravendita, locazioni e consulenza immobiliare dal 2023.</p>
     </div>
     <div class="footer-col">
