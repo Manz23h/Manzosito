@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gruppo Immobiliare Manzo — Milano</title>
+<meta name="description" content="Compravendita e locazioni immobiliari a Milano. Gruppo Immobiliare Manzo, Via Adige 6 e Via L. Muratori 53.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --oro:#C9A84C;--oro2:#E2C47A;--oro3:#F5E0A8;
+  --nero:#050505;--nero2:#0D0D0D;--nero3:#141414;
+  --bg:#F5F1EA;--bg2:#EDE8DE;--testo:#18140E;--t2:#6B6152;--t3:#9A8E78;
+  --bianco:#FDFAF4;--border:rgba(201,168,76,0.15);--r:3px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Jost',sans-serif;background:var(--bg);color:var(--testo);overflow-x:hidden;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:22px 48px;display:flex;align-items:center;justify-content:space-between;transition:all .4s;}
+nav.scrolled{background:rgba(5,5,5,.96);backdrop-filter:blur(20px);padding:14px 48px;border-bottom:1px solid rgba(201,168,76,.1);}
+.nav-logo{font-family:‘Playfair Display’,serif;font-size:24px;font-weight:500;letter-spacing:3px;color:#fff;text-decoration:none;}
+nav.scrolled .nav-logo{color:var(–oro2);}
+.nav-links{display:flex;gap:32px;align-items:center;}
+.nav-links a{text-decoration:none;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.65);transition:color .3s;}
+.nav-links a:hover{color:var(–oro2);}
+.nav-cta{padding:10px 24px;border:1px solid rgba(201,168,76,.4);color:var(–oro3)!important;border-radius:var(–r);transition:all .3s!important;}
+.nav-cta:hover{background:var(–oro)!important;border-color:var(–oro)!important;color:var(–nero)!important;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+.hamburger span{width:22px;height:1px;background:#fff;display:block;transition:all .3s;}
+nav.scrolled .hamburger span{background:var(–oro2);}
+.mobile-menu{display:none;position:fixed;inset:0;background:var(–nero);z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:32px;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{font-size:22px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.7);text-decoration:none;font-family:‘Playfair Display’,serif;}
+.mobile-menu a:hover{color:var(–oro2);}
+
+/* HERO */
+.hero{height:100vh;min-height:680px;background:linear-gradient(135deg,#1a1208 0%,#0d0905 60%,#080808 100%);display:flex;align-items:center;position:relative;overflow:hidden;}
+.hero-geo{position:absolute;inset:0;opacity:.06;}
+.hero-geo svg{width:100%;height:100%;}
+.hero-glow{position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,.08) 0%,transparent 70%);top:5%;right:5%;animation:glow 6s ease-in-out infinite alternate;}
+@keyframes glow{from{opacity:.5;transform:scale(1);}to{opacity:1;transform:scale(1.1);}}
+.hero-content{position:relative;z-index:2;padding:0 48px;max-width:720px;}
+.hero-tag{display:inline-flex;align-items:center;gap:12px;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(–oro2);margin-bottom:24px;}
+.hero-tag::before,.hero-tag::after{content:’’;height:1px;background:var(–oro2);width:18px;}
+.hero h1{font-family:‘Playfair Display’,serif;font-size:clamp(48px,6vw,84px);font-weight:400;line-height:1.05;color:#fff;margin-bottom:24px;letter-spacing:-1px;}
+.hero h1 em{font-style:italic;color:var(–oro2);}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.45);font-weight:300;line-height:1.8;margin-bottom:40px;max-width:440px;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;}
+.btn-gold{padding:16px 36px;background:var(–oro);color:var(–nero);border:none;border-radius:var(–r);font-family:‘Jost’,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:500;transition:all .3s;}
+.btn-gold:hover{background:var(–oro2);transform:translateY(-2px);box-shadow:0 10px 30px rgba(201,168,76,.3);}
+.btn-outline-w{padding:15px 36px;background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.15);border-radius:var(–r);font-family:‘Jost’,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .3s;}
+.btn-outline-w:hover{border-color:var(–oro2);color:var(–oro2);}
+.scroll-ind{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.25);font-size:9px;letter-spacing:3px;text-transform:uppercase;}
+.scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,transparent,rgba(201,168,76,.5));animation:scrollp 2s ease-in-out infinite;}
+@keyframes scrollp{0%,100%{opacity:.3;}50%{opacity:1;}}
+
+/* MARQUEE */
+.marquee{background:var(–oro);padding:12px 0;overflow:hidden;}
+.marquee-track{display:flex;white-space:nowrap;animation:marquee 20s linear infinite;}
+.marquee-item{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(–nero);padding:0 32px;font-weight:500;display:inline-flex;align-items:center;gap:32px;}
+.marquee-item::after{content:‘✦’;color:rgba(0,0,0,.3);}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* SECTIONS */
+.sec-tag{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(–oro);display:inline-flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sec-tag::before{content:’’;width:22px;height:1px;background:var(–oro);}
+h2.sec-title{font-family:‘Playfair Display’,serif;font-size:clamp(32px,4vw,52px);font-weight:400;line-height:1.1;letter-spacing:-.5px;}
+h2.sec-title em{font-style:italic;}
+
+/* IMMOBILI */
+.immobili{padding:90px 48px;}
+.imm-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;flex-wrap:wrap;gap:20px;}
+.imm-filters{display:flex;gap:8px;flex-wrap:wrap;}
+.f-btn{padding:8px 20px;border-radius:30px;border:1px solid var(–border);background:transparent;font-family:‘Jost’,sans-serif;font-size:12px;letter-spacing:.5px;color:var(–t2);cursor:pointer;transition:all .25s;}
+.f-btn:hover,.f-btn.active{border-color:var(–oro);color:var(–oro);background:rgba(201,168,76,.05);}
+.f-btn.active{background:var(–oro);color:var(–nero);border-color:var(–oro);font-weight:500;}
+.imm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.imm-card{background:var(–bianco);border:1px solid rgba(0,0,0,.06);border-radius:var(–r);overflow:hidden;transition:transform .35s,box-shadow .35s;cursor:pointer;}
+.imm-card:hover{transform:translateY(-5px);box-shadow:0 20px 50px rgba(0,0,0,.1);}
+.imm-img{aspect-ratio:4/3;background:linear-gradient(135deg,#e8e0d0,#d4c9b4);position:relative;overflow:hidden;}
+.imm-img img{width:100%;height:100%;object-fit:cover;}
+.imm-img-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px;opacity:.2;}
+.imm-badge{position:absolute;top:14px;left:14px;padding:4px 12px;border-radius:2px;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:500;}
+.badge-vendita{background:var(–oro);color:var(–nero);}
+.badge-affitto{background:#1a3a4a;color:#7fc8e8;border:1px solid rgba(127,200,232,.3);}
+.imm-body{padding:20px 18px 16px;}
+.imm-price{font-family:‘Playfair Display’,serif;font-size:24px;font-weight:500;color:var(–oro);margin-bottom:5px;}
+.imm-addr{font-size:14px;font-weight:500;margin-bottom:2px;}
+.imm-zona{font-size:12px;color:var(–t2);margin-bottom:14px;}
+.imm-feats{display:flex;gap:14px;flex-wrap:wrap;}
+.imm-feat{font-size:12px;color:var(–t2);display:flex;align-items:center;gap:4px;}
+.imm-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid rgba(0,0,0,.05);}
+.imm-ag{font-size:12px;color:var(–t2);}
+.imm-link{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(–oro);text-decoration:none;display:flex;align-items:center;gap:4px;transition:gap .2s;}
+.imm-link:hover{gap:8px;}
+.imm-empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(–t2);}
+.imm-empty-ico{font-size:44px;margin-bottom:12px;opacity:.4;}
+.imm-loading{grid-column:1/-1;text-align:center;padding:60px;color:var(–t2);}
+
+/* MODAL IMMOBILE */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:700;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-overlay.show{opacity:1;pointer-events:all;}
+.modal-box{background:var(–bianco);border-radius:var(–r);width:860px;max-width:96vw;max-height:92vh;overflow-y:auto;transform:scale(.96);transition:transform .35s cubic-bezier(.16,1,.3,1);}
+.modal-overlay.show .modal-box{transform:scale(1);}
+.modal-hero{background:linear-gradient(145deg,#1a1208,#0d0905);padding:48px 40px 36px;position:relative;}
+.modal-close{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.5);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.modal-close:hover{background:rgba(255,255,255,.15);color:#fff;}
+.modal-badge{display:inline-block;padding:4px 14px;border-radius:2px;font-size:9px;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;}
+.modal-price{font-family:‘Playfair Display’,serif;font-size:44px;color:var(–oro2);font-weight:400;margin-bottom:6px;}
+.modal-addr{font-size:18px;color:rgba(255,255,255,.8);margin-bottom:3px;}
+.modal-zona{font-size:13px;color:rgba(255,255,255,.35);}
+.modal-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;padding:20px 40px;background:var(–bg2);}
+.modal-photo{aspect-ratio:4/3;border-radius:2px;overflow:hidden;}
+.modal-photo img{width:100%;height:100%;object-fit:cover;}
+.modal-body{padding:32px 40px;}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:24px;}
+.modal-sec-title{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(–oro);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(–border);}
+.modal-row{display:flex;justify-content:space-between;margin-bottom:10px;}
+.modal-key{font-size:13px;color:var(–t2);}
+.modal-val{font-size:13px;font-weight:500;}
+.modal-note{background:var(–bg2);border-radius:var(–r);padding:16px 18px;font-size:14px;color:var(–t2);line-height:1.75;font-weight:300;margin-bottom:24px;}
+.modal-actions{display:flex;gap:10px;}
+.btn-wa{flex:1;padding:14px;background:#25D366;color:#fff;border:none;border-radius:var(–r);font-family:‘Jost’,sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .25s;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-wa:hover{background:#1ebe57;}
+.btn-tel{flex:1;padding:14px;background:var(–nero);color:#fff;border:none;border-radius:var(–r);font-family:‘Jost’,sans-serif;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:all .25s;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-tel:hover{background:#222;}
+
+/* CHI SIAMO */
+.chi{padding:100px 48px;background:var(–bg2);}
+.chi-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto;}
+.chi-left p{color:var(–t2);line-height:1.85;font-size:15px;font-weight:300;margin-bottom:16px;margin-top:24px;}
+.chi-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:36px;}
+.chi-stat{background:var(–bianco);border:1px solid var(–border);border-radius:var(–r);padding:20px;}
+.chi-stat-num{font-family:‘Playfair Display’,serif;font-size:36px;color:var(–oro);font-weight:400;}
+.chi-stat-label{font-size:11px;color:var(–t2);letter-spacing:1px;margin-top:4px;}
+.chi-right{background:var(–nero);border-radius:var(–r);padding:48px 40px;position:relative;overflow:hidden;}
+.chi-quote{font-family:‘Playfair Display’,serif;font-size:18px;font-style:italic;color:rgba(255,255,255,.8);line-height:1.65;margin-bottom:20px;}
+.chi-quote-author{font-size:12px;color:var(–oro2);letter-spacing:1px;}
+
+/* SERVIZI */
+.servizi{padding:100px 48px;background:var(–nero);}
+.srv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(201,168,76,.08);max-width:1100px;margin:56px auto 0;}
+.srv-card{background:var(–nero2);padding:44px 36px;position:relative;transition:background .3s;}
+.srv-card:hover{background:var(–nero3);}
+.srv-card::after{content:’’;position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(–oro),var(–oro2));transform:scaleX(0);transform-origin:left;transition:transform .4s;}
+.srv-card:hover::after{transform:scaleX(1);}
+.srv-ico{font-size:28px;margin-bottom:20px;}
+.srv-card h3{font-family:‘Playfair Display’,serif;font-size:20px;font-weight:400;color:#fff;margin-bottom:12px;}
+.srv-card p{font-size:14px;color:rgba(255,255,255,.32);line-height:1.8;font-weight:300;}
+
+/* SEDI */
+.sedi{padding:100px 48px;}
+.sedi-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:960px;margin:56px auto 0;}
+.sede-card{background:var(–bianco);border:1px solid rgba(0,0,0,.06);border-radius:var(–r);padding:44px 40px;position:relative;transition:transform .3s,box-shadow .3s;}
+.sede-card:hover{transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.08);}
+.sede-card::after{content:’’;position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(to right,var(–oro),var(–oro2));}
+.sede-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(–oro);margin-bottom:14px;}
+.sede-card h3{font-family:‘Playfair Display’,serif;font-size:26px;font-weight:400;margin-bottom:6px;}
+.sede-addr{font-size:14px;color:var(–t2);margin-bottom:24px;line-height:1.5;}
+.sede-contacts{display:flex;flex-direction:column;gap:10px;}
+.sede-c{display:flex;align-items:center;gap:12px;font-size:13px;color:var(–t2);}
+.sede-c-ico{width:30px;height:30px;border-radius:50%;background:rgba(201,168,76,.08);border:1px solid var(–border);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.sede-c a{color:var(–t2);text-decoration:none;transition:color .2s;}
+.sede-c a:hover{color:var(–oro);}
+
+/* CTA */
+.cta{padding:110px 48px;text-align:center;background:var(–nero);position:relative;overflow:hidden;}
+.cta::before{content:’’;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(201,168,76,.07) 0%,transparent 70%);pointer-events:none;}
+.cta h2{color:#fff;margin-bottom:16px;}
+.cta h2 em{color:var(–oro2);}
+.cta p{color:rgba(255,255,255,.4);font-size:15px;margin-bottom:44px;max-width:460px;margin-left:auto;margin-right:auto;line-height:1.7;}
+.cta-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+
+/* FOOTER */
+footer{background:#030303;padding:56px 48px;border-top:1px solid rgba(201,168,76,.08);}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:44px;}
+.f-logo{font-family:‘Playfair Display’,serif;font-size:28px;color:var(–oro2);letter-spacing:3px;display:block;margin-bottom:14px;}
+.footer-brand p{font-size:13px;color:rgba(255,255,255,.2);line-height:1.8;font-weight:300;max-width:240px;}
+.footer-col h5{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.25);margin-bottom:16px;}
+.footer-col a,.footer-col p{display:block;font-size:13px;color:rgba(255,255,255,.3);text-decoration:none;margin-bottom:8px;font-weight:300;transition:color .2s;}
+.footer-col a:hover{color:var(–oro2);}
+.footer-bottom{padding-top:24px;border-top:1px solid rgba(255,255,255,.05);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.footer-copy{font-size:12px;color:rgba(255,255,255,.15);}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);}
+.rv.vis{opacity:1;transform:translateY(0);}
+.rv-d1{transition-delay:.1s;}.rv-d2{transition-delay:.2s;}.rv-d3{transition-delay:.3s;}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+nav{padding:16px 24px;}nav.scrolled{padding:12px 24px;}
+.nav-links{display:none;}.hamburger{display:flex;}
+.hero-content{padding:0 24px;}
+.immobili{padding:70px 24px;}
+.imm-grid{grid-template-columns:1fr;}
+.chi{padding:70px 24px;}.chi-grid{grid-template-columns:1fr;gap:40px;}
+.servizi{padding:70px 24px;}.srv-grid{grid-template-columns:1fr;}
+.sedi{padding:70px 24px;}.sedi-grid{grid-template-columns:1fr;}
+.cta{padding:70px 24px;}
+footer{padding:44px 24px;}.footer-top{grid-template-columns:1fr 1fr;gap:28px;}
+.modal-grid{grid-template-columns:1fr;}
+.modal-body{padding:24px 20px;}
+.modal-hero{padding:36px 20px 28px;}
+}
+@media(max-width:640px){
+.hero h1{font-size:40px;}
+.imm-header{flex-direction:column;align-items:flex-start;}
+.footer-top{grid-template-columns:1fr;}
+}
+</style>
+
+</head>
+<body>
+
+<!-- NAV -->
+
+<nav id="nav">
+  <a href="#" class="nav-logo"><span style='font-size:10px;letter-spacing:3px;display:block;opacity:.7'>GRUPPO IMMOBILIARE</span>MANZO</a>
+  <div class="nav-links">
+    <a href="#immobili">Immobili</a>
+    <a href="#chi">Chi Siamo</a>
+    <a href="#servizi">Servizi</a>
+    <a href="#sedi">Sedi</a>
+    <a href="#contatto" class="nav-cta">Contattaci</a>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#immobili" onclick="toggleMenu()">Immobili</a>
+  <a href="#chi" onclick="toggleMenu()">Chi Siamo</a>
+  <a href="#servizi" onclick="toggleMenu()">Servizi</a>
+  <a href="#sedi" onclick="toggleMenu()">Sedi</a>
+  <a href="#contatto" onclick="toggleMenu()">Contattaci</a>
+</div>
+
+<!-- HERO -->
+
+<section class="hero">
+  <div class="hero-geo">
+    <svg viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="white" stroke-width="1" fill="none">
+        <rect x="700" y="180" width="360" height="580"/>
+        <path d="M700 180 Q880 60 1060 180"/>
+        <rect x="740" y="300" width="70" height="120"/><rect x="840" y="300" width="70" height="120"/><rect x="940" y="300" width="70" height="120"/>
+        <rect x="600" y="280" width="220" height="460"/>
+        <path d="M600 280 Q710 180 820 280"/>
+        <rect x="1060" y="260" width="180" height="500"/>
+        <path d="M1060 260 Q1150 170 1240 260"/>
+      </g>
+    </svg>
+  </div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Milano · Dal 2023</div>
+    <h1>L'immobile<br><em>giusto</em><br>per te.</h1>
+    <p class="hero-sub">Giovani, ambiziosi e con anni di esperienza sul campo. Compravendita e locazioni nel cuore di Milano.</p>
+    <div class="hero-btns">
+      <a href="#immobili" class="btn-gold">Esplora gli immobili →</a>
+      <a href="#contatto" class="btn-outline-w">Consulenza gratuita</a>
+    </div>
+  </div>
+  <div class="scroll-ind"><div class="scroll-line"></div><span>Scopri</span></div>
+</section>
+
+<!-- MARQUEE -->
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span class="marquee-item">Compravendita Residenziale</span>
+    <span class="marquee-item">Locazioni Milano</span>
+    <span class="marquee-item">Valutazione Gratuita</span>
+    <span class="marquee-item">Consulenza Professionale</span>
+    <span class="marquee-item">Via Adige 6</span>
+    <span class="marquee-item">Via Muratori 53</span>
+    <span class="marquee-item">Compravendita Residenziale</span>
+    <span class="marquee-item">Locazioni Milano</span>
+    <span class="marquee-item">Valutazione Gratuita</span>
+    <span class="marquee-item">Consulenza Professionale</span>
+    <span class="marquee-item">Via Adige 6</span>
+    <span class="marquee-item">Via Muratori 53</span>
+  </div>
+</div>
+
+<!-- IMMOBILI -->
+
+<section id="immobili" class="immobili">
+  <div class="imm-header">
+    <div>
+      <div class="sec-tag rv">Portafoglio</div>
+      <h2 class="sec-title rv rv-d1">I nostri <em>immobili</em></h2>
+    </div>
+    <div class="imm-filters rv rv-d2">
+      <button class="f-btn active" onclick="filtra('tutti',this)">Tutti</button>
+      <button class="f-btn" onclick="filtra('vendita',this)">In Vendita</button>
+      <button class="f-btn" onclick="filtra('affitto',this)">In Affitto</button>
+    </div>
+  </div>
+  <div class="imm-grid" id="imm-grid">
+    <div class="imm-loading">⏳ Caricamento immobili...</div>
+  </div>
+</section>
+
+<!-- MODAL IMMOBILE -->
+
+<div class="modal-overlay" id="modal-overlay" onclick="chiudiModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-hero">
+      <button class="modal-close" onclick="chiudiModal()">✕</button>
+      <div class="modal-badge" id="m-badge"></div>
+      <div class="modal-price" id="m-price"></div>
+      <div class="modal-addr" id="m-addr"></div>
+      <div class="modal-zona" id="m-zona"></div>
+    </div>
+    <div id="m-photos" class="modal-photos"></div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div>
+          <div class="modal-sec-title">Caratteristiche</div>
+          <div class="modal-row"><span class="modal-key">Tipologia</span><span class="modal-val" id="m-disp"></span></div>
+          <div class="modal-row"><span class="modal-key">Superficie</span><span class="modal-val" id="m-mq"></span></div>
+          <div class="modal-row"><span class="modal-key">Piano</span><span class="modal-val" id="m-piano"></span></div>
+          <div class="modal-row"><span class="modal-key">Locali</span><span class="modal-val" id="m-locali"></span></div>
+          <div class="modal-row"><span class="modal-key">Bagni</span><span class="modal-val" id="m-bagni"></span></div>
+        </div>
+        <div>
+          <div class="modal-sec-title">Dettagli</div>
+          <div class="modal-row"><span class="modal-key">Sede</span><span class="modal-val" id="m-sede"></span></div>
+          <div class="modal-row"><span class="modal-key">Disponibile</span><span class="modal-val" id="m-disp2"></span></div>
+        </div>
+      </div>
+      <div class="modal-sec-title">Descrizione</div>
+      <div class="modal-note" id="m-note"></div>
+      <div class="modal-actions">
+        <a id="m-wa" href="#" class="btn-wa" target="_blank">💬 WhatsApp</a>
+        <a href="tel:+393516313768" class="btn-tel">📞 Chiama</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHI SIAMO -->
+
+<section id="chi" class="chi">
+  <div class="chi-grid">
+    <div class="chi-left">
+      <div class="sec-tag rv">Chi Siamo</div>
+      <h2 class="sec-title rv rv-d1">Esperienza vera,<br><em>approccio nuovo</em></h2>
+      <p class="rv rv-d2">Nati nel 2023, ma con un bagaglio di oltre 10 anni di esperienza maturata dai nostri agenti nelle migliori agenzie immobiliari di Milano.</p>
+      <p class="rv rv-d2">Conosciamo il mercato milanese quartiere per quartiere. Due sedi strategiche, un team unito e una filosofia semplice: trasparenza, competenza, rispetto del cliente.</p>
+      <div class="chi-stats rv rv-d3">
+        <div class="chi-stat"><div class="chi-stat-num">2023</div><div class="chi-stat-label">Anno di fondazione</div></div>
+        <div class="chi-stat"><div class="chi-stat-num">2</div><div class="chi-stat-label">Sedi a Milano</div></div>
+        <div class="chi-stat"><div class="chi-stat-num">10+</div><div class="chi-stat-label">Anni esperienza team</div></div>
+        <div class="chi-stat"><div class="chi-stat-num">100%</div><div class="chi-stat-label">Dedizione al cliente</div></div>
+      </div>
+    </div>
+    <div class="chi-right rv rv-d2">
+      <div class="chi-quote">"La nostra missione non è solo vendere immobili, ma sviluppare una relazione di fiducia con il cliente per aiutarlo a individuare le migliori opportunità."</div>
+      <div class="chi-quote-author">— Gruppo Immobiliare Manzo</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVIZI -->
+
+<section id="servizi" class="servizi">
+  <div style="text-align:center;max-width:1100px;margin:0 auto">
+    <div class="sec-tag rv" style="justify-content:center;color:var(--oro2)">I Nostri Servizi</div>
+    <h2 class="sec-title rv rv-d1" style="color:#fff">Tutto quello di cui<br><em style="color:var(--oro2)">hai bisogno</em></h2>
+  </div>
+  <div class="srv-grid">
+    <div class="srv-card rv"><div class="srv-ico">🏠</div><h3>Compravendita</h3><p>Vendiamo e acquistiamo immobili residenziali e commerciali. Valutiamo correttamente e trattiamo con professionalità.</p></div>
+    <div class="srv-card rv rv-d1"><div class="srv-ico">🔑</div><h3>Locazioni</h3><p>Affitti residenziali e commerciali gestiti con cura. Selezioniamo gli inquilini e seguiamo ogni aspetto burocratico.</p></div>
+    <div class="srv-card rv rv-d2"><div class="srv-ico">📊</div><h3>Valutazione Gratuita</h3><p>Valutiamo il tuo immobile con precisione, usando dati aggiornati del mercato milanese. Nessun costo, nessun impegno.</p></div>
+    <div class="srv-card rv rv-d1"><div class="srv-ico">📋</div><h3>Consulenza</h3><p>Ti guidiamo in ogni decisione con analisi di mercato e supporto completo dalla ricerca alla firma.</p></div>
+    <div class="srv-card rv rv-d2"><div class="srv-ico">🏗️</div><h3>Ristrutturazione</h3><p>Collaboriamo con professionisti del settore per offrirti un servizio completo, dalla valutazione alla ristrutturazione.</p></div>
+    <div class="srv-card rv rv-d3"><div class="srv-ico">🤝</div><h3>Assistenza Totale</h3><p>Non finisce alla firma. Ti supportiamo nelle pratiche post-vendita, volture e tutto il necessario.</p></div>
+  </div>
+</section>
+
+<!-- SEDI -->
+
+<section id="sedi" class="sedi">
+  <div style="text-align:center;max-width:960px;margin:0 auto">
+    <div class="sec-tag rv" style="justify-content:center">Dove Siamo</div>
+    <h2 class="sec-title rv rv-d1">Le nostre sedi<br><em>a Milano</em></h2>
+    <div class="sedi-grid">
+      <div class="sede-card rv">
+        <div class="sede-label">Sede Principale</div>
+        <h3>Via Adige</h3>
+        <div class="sede-addr">Via Adige, 6 — 20135 Milano</div>
+        <div class="sede-contacts">
+          <div class="sede-c"><div class="sede-c-ico">📞</div><a href="tel:+390264133820">02 6413 3820</a></div>
+          <div class="sede-c"><div class="sede-c-ico">📱</div><a href="tel:+393516313768">351 631 3768</a></div>
+          <div class="sede-c"><div class="sede-c-ico">✉️</div><a href="mailto:info.gruppoimmobiliaremanzo@gmail.com">info.gruppoimmobiliaremanzo@gmail.com</a></div>
+          <div class="sede-c"><div class="sede-c-ico">🕐</div><span>Lun–Ven 9–13 / 15–19 · Sab 9–13</span></div>
+        </div>
+      </div>
+      <div class="sede-card rv rv-d2">
+        <div class="sede-label">Seconda Sede</div>
+        <h3>Via L. Muratori</h3>
+        <div class="sede-addr">Via L. Muratori, 53 — Milano</div>
+        <div class="sede-contacts">
+          <div class="sede-c"><div class="sede-c-ico">📞</div><a href="tel:+390264133820">02 6413 3820</a></div>
+          <div class="sede-c"><div class="sede-c-ico">📱</div><a href="tel:+393516313768">351 631 3768</a></div>
+          <div class="sede-c"><div class="sede-c-ico">✉️</div><a href="mailto:info.gruppoimmobiliaremanzo@gmail.com">info.gruppoimmobiliaremanzo@gmail.com</a></div>
+          <div class="sede-c"><div class="sede-c-ico">💬</div><a href="https://wa.me/393516313768">WhatsApp diretto</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+
+<section id="contatto" class="cta">
+  <div class="sec-tag rv" style="justify-content:center">Inizia Ora</div>
+  <h2 class="sec-title rv rv-d1">Pronto a fare<br>il passo <em>giusto?</em></h2>
+  <p class="rv rv-d2">Che tu voglia vendere, comprare o affittare — siamo qui. Contattaci per una consulenza gratuita e senza impegno.</p>
+  <div class="cta-btns rv rv-d3">
+    <a href="tel:+393516313768" class="btn-gold">📞 Chiamaci ora</a>
+    <a href="https://wa.me/393516313768" class="btn-gold" style="background:var(--nero2);color:var(--oro2);border:1px solid rgba(201,168,76,.2);">💬 WhatsApp</a>
+    <a href="mailto:info.gruppoimmobiliaremanzo@gmail.com" class="btn-gold" style="background:var(--nero2);color:var(--oro2);border:1px solid rgba(201,168,76,.2);">✉️ Email</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="f-logo">MANZO</span>
+      <p>Gruppo Immobiliare Manzo — Milano. Compravendita, locazioni e consulenza immobiliare dal 2023.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navigazione</h5>
+      <a href="#immobili">Immobili</a>
+      <a href="#chi">Chi Siamo</a>
+      <a href="#servizi">Servizi</a>
+      <a href="#sedi">Sedi</a>
+    </div>
+    <div class="footer-col">
+      <h5>Contatti</h5>
+      <a href="tel:+393516313768">351 631 3768</a>
+      <a href="mailto:info.gruppoimmobiliaremanzo@gmail.com">info@gruppoimmobiliaremanzo</a>
+      <a href="https://wa.me/393516313768">WhatsApp</a>
+    </div>
+    <div class="footer-col">
+      <h5>Sedi</h5>
+      <p>Via Adige, 6 — Milano</p>
+      <p>Via L. Muratori, 53 — Milano</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">©️ 2025 Gruppo Immobiliare Manzo · P.IVA 12699190968</div>
+    <div class="footer-copy"><a href="admin.html" style="color:rgba(255,255,255,.1);text-decoration:none;">Admin</a></div>
+  </div>
+</footer>
+
+<script>
+// ── SUPABASE CONFIG ──
+const SUPABASE_URL = 'https://unreqipimcwswwshcanu.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVucmVxaXBpbWN3c3d3c2hjYW51Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxMTEyMzksImV4cCI6MjA5MDY4NzIzOX0.00MFnab7jrfk9SVhEhJd8xclEvqs881GXxzSI1RJTSk';
+const BUCKET = 'Immagini-foto';
+
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── NAV ──
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', scrollY > 60);
+});
+
+function toggleMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+// ── REVEAL ──
+const rvObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) e.target.classList.add('vis');
+}), { threshold: .1 });
+document.querySelectorAll('.rv').forEach(el => rvObs.observe(el));
+
+// ── UTILS ──
+function fmtPrezzo(n, tipo) {
+  if (!n) return '—';
+  return '€ ' + Number(n).toLocaleString('it-IT') + (tipo === 'affitto' ? '/mese' : '');
+}
+
+function getPhotoUrl(path) {
+  if (!path) return null;
+  if (path.startsWith('http')) return path;
+  return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+}
+
+// ── CARICA IMMOBILI ──
+let tutti = [];
+let filtroAttivo = 'tutti';
+
+async function caricaImmobili() {
+  let { data, error } = await db.from('immobili').select('*').order('created_at', { ascending: false });
+  if (error || !data?.length) {
+    const res2 = await db.from('Immobili').select('*').order('created_at', { ascending: false });
+    if (!res2.error) { data = res2.data; error = res2.error; }
+  }
+
+  if (error) {
+    console.error(error);
+    document.getElementById('imm-grid').innerHTML = `
+      <div class="imm-empty">
+        <div class="imm-empty-ico">🏡</div>
+        <h3>Nessun immobile disponibile</h3>
+        <p>Gli immobili verranno pubblicati a breve.</p>
+      </div>`;
+    return;
+  }
+  tutti = data || [];
+  renderImm();
+}
+
+function renderImm() {
+  const grid = document.getElementById('imm-grid');
+  let dati = filtroAttivo === 'tutti' ? tutti : tutti.filter(x => x.tipo === filtroAttivo);
+
+  if (!dati.length) {
+    grid.innerHTML = `
+      <div class="imm-empty">
+        <div class="imm-empty-ico">🏡</div>
+        <h3>Nessun immobile disponibile</h3>
+        <p>Contattaci per scoprire le nostre proposte.</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = dati.map(r => {
+    const fotos = r.foto_urls ? r.foto_urls.split(',').filter(Boolean) : [];
+    const primaFoto = fotos[0] ? getPhotoUrl(fotos[0].trim()) : null;
+    return `
+    <div class="imm-card" onclick="apriModal('${r.id}')">
+      <div class="imm-img">
+        ${primaFoto
+          ? `<img src="${primaFoto}" alt="${r.indirizzo}" loading="lazy">`
+          : `<div class="imm-img-placeholder">🏠</div>`}
+        <span class="imm-badge badge-${r.tipo}">${r.tipo === 'vendita' ? 'Vendita' : 'Affitto'}</span>
+      </div>
+      <div class="imm-body">
+        <div class="imm-price">${fmtPrezzo(r.prezzo, r.tipo)}</div>
+        <div class="imm-addr">${r.indirizzo || '—'}</div>
+        <div class="imm-zona">${r.zona || ''}</div>
+        <div class="imm-feats">
+          ${r.mq ? `<span class="imm-feat">📐 ${r.mq} m²</span>` : ''}
+          ${r.locali ? `<span class="imm-feat">🚪 ${r.locali} loc.</span>` : ''}
+          ${r.bagni ? `<span class="imm-feat">🛁 ${r.bagni} bagni</span>` : ''}
+          ${r.piano ? `<span class="imm-feat">🏢 ${r.piano}</span>` : ''}
+        </div>
+      </div>
+      <div class="imm-footer">
+        <span class="imm-ag">Gruppo Manzo</span>
+        <span class="imm-link">Dettagli →</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filtra(f, btn) {
+  filtroAttivo = f;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderImm();
+}
+
+// ── MODAL ──
+function apriModal(id) {
+  const r = tutti.find(x => x.id === id);
+  if (!r) return;
+
+  const tipo = r.tipo === 'vendita' ? 'In Vendita' : 'In Affitto';
+  const badge = document.getElementById('m-badge');
+  badge.textContent = tipo;
+  badge.className = 'modal-badge badge-' + r.tipo;
+
+  document.getElementById('m-price').textContent = fmtPrezzo(r.prezzo, r.tipo);
+  document.getElementById('m-addr').textContent = r.indirizzo || '—';
+  document.getElementById('m-zona').textContent = r.zona || '';
+  document.getElementById('m-disp').textContent = r.disposizione || '—';
+  document.getElementById('m-mq').textContent = r.mq ? r.mq + ' m²' : '—';
+  document.getElementById('m-piano').textContent = r.piano || '—';
+  document.getElementById('m-locali').textContent = r.locali ? r.locali + ' locali' : '—';
+  document.getElementById('m-bagni').textContent = r.bagni ? r.bagni + (r.bagni == 1 ? ' bagno' : ' bagni') : '—';
+  document.getElementById('m-sede').textContent = r.sede === 'adige' ? 'Via Adige, 6' : 'Via Muratori, 53';
+  document.getElementById('m-disp2').textContent = r.disponibile ? '✅ Disponibile' : '❌ Non disponibile';
+  document.getElementById('m-note').textContent = r.note || 'Contattaci per maggiori informazioni.';
+
+  const msg = encodeURIComponent(`Ciao! Ho visto l'immobile in ${r.indirizzo} sul vostro sito. Posso avere maggiori informazioni?`);
+  document.getElementById('m-wa').href = `https://wa.me/393516313768?text=${msg}`;
+
+  // Foto
+  const fotos = r.foto_urls ? r.foto_urls.split(',').filter(Boolean) : [];
+  const photosDiv = document.getElementById('m-photos');
+  if (fotos.length) {
+    photosDiv.style.display = 'grid';
+    photosDiv.innerHTML = fotos.map(f => `
+      <div class="modal-photo">
+        <img src="${getPhotoUrl(f.trim())}" alt="${r.indirizzo}" loading="lazy">
+      </div>`).join('');
+  } else {
+    photosDiv.style.display = 'none';
+    photosDiv.innerHTML = '';
+  }
+
+  document.getElementById('modal-overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function chiudiModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') chiudiModal();
+});
+
+// ── INIT ──
+caricaImmobili();
+</script>
+
+</body>
+</html>
